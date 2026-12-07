@@ -14,7 +14,6 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
-	"time"
 
 	"github.com/rs/zerolog"
 	"github.com/spf13/viper"
@@ -116,10 +115,9 @@ func run() error {
 	}
 
 	// Run the expiry watchdog with the default log notifier.
-	watchInterval := time.Duration(5 * time.Minute)
 	wd := watchdog.New(watchdog.Config{
-		CheckInterval:  watchInterval,
-		WithinLedgers:  60_480, // ~3.5 days at 5s/ledger
+		CheckInterval:  cfg.WatchdogInterval,
+		WithinLedgers: cfg.WatchdogWithinLedgers,
 	}, s, client, log, watchdog.NewLogNotifier(log))
 	go func() {
 		if err := wd.Run(ctx); err != nil {
