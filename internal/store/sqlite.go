@@ -394,3 +394,18 @@ func parseSQLiteTime(s string) (t interface{ IsZero() bool }, err error) {
 	}
 	return nil, fmt.Errorf("store: sqlite parse time %q", s)
 }
+
+// UpsertWasmRef records that a contract references a WASM code entry.
+func (s *SQLiteStore) UpsertWasmRef(ctx context.Context, contractID string, wasmHash []byte, firstSeenLedger int64) error {
+	now := NowUTC().Format("2006-01-02T15:04:05.999999Z")
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO contract_wasm_refs (contract_id, wasm_hash, first_seen_ledger, updated_at)
+		VALUES (?, ?, ?, ?)
+		ON CONFLICT (contract_id, wasm_hash) DO NOTHING`,
+		contractID, wasmHash, firstSeenLedger, now,
+	)
+	if err != nil {
+		return fmt.Errorf("store: sqlite upsert wasm ref: %w", err)
+	}
+	return nil
+}

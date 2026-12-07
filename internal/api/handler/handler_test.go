@@ -166,3 +166,7 @@ func TestListExpiring_missingParam(t *testing.T) {
 	h.ListExpiring(rr, req)
 	assert.Equal(t, http.StatusBadRequest, rr.Code)
 }
+
+func (m *mockStore) UpsertWasmRef(_ context.Context, contractID string, wasmHash []byte, firstSeenLedger int64) error {
+	return nil
+}

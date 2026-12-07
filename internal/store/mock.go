@@ -13,6 +13,7 @@ type MockStore struct {
 	entries map[string]*Entry   // keyed by hex(ledger_key_hash)
 	events  map[string][]*EntryEvent
 	cursor  map[string]*IngestCursor
+	wasmRefs map[string]map[string]int64 // contractID → wasmHashB64 → firstSeen
 }
 
 // NewMockStore creates an empty MockStore.
@@ -154,3 +155,20 @@ func (m *MockStore) SetCursor(_ context.Context, network string, lastIngestedLed
 func (m *MockStore) Close() error               { return nil }
 func (m *MockStore) Ping(_ context.Context) error { return nil }
 func (m *MockStore) Migrate(_ context.Context) error { return nil }
+
+// UpsertWasmRef records a contract→WASM reference (in-memory, for tests).
+func (m *MockStore) UpsertWasmRef(_ context.Context, contractID string, wasmHash []byte, firstSeenLedger int64) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.wasmRefs == nil {
+		m.wasmRefs = make(map[string]map[string]int64)
+	}
+	if m.wasmRefs[contractID] == nil {
+		m.wasmRefs[contractID] = make(map[string]int64)
+	}
+	key := string(wasmHash)
+	if _, exists := m.wasmRefs[contractID][key]; !exists {
+		m.wasmRefs[contractID][key] = firstSeenLedger
+	}
+	return nil
+}

@@ -337,3 +337,17 @@ func (s *PostgresStore) SetCursor(ctx context.Context, network string, lastInges
 	}
 	return nil
 }
+
+// UpsertWasmRef records that a contract references a WASM code entry.
+func (s *PostgresStore) UpsertWasmRef(ctx context.Context, contractID string, wasmHash []byte, firstSeenLedger int64) error {
+	_, err := s.db.ExecContext(ctx, `
+		INSERT INTO contract_wasm_refs (contract_id, wasm_hash, first_seen_ledger, updated_at)
+		VALUES ($1, $2, $3, now())
+		ON CONFLICT (contract_id, wasm_hash) DO NOTHING`,
+		contractID, wasmHash, firstSeenLedger,
+	)
+	if err != nil {
+		return fmt.Errorf("store: upsert wasm ref: %w", err)
+	}
+	return nil
+}

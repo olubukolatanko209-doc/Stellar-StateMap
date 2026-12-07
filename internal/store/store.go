@@ -45,6 +45,9 @@ type Store interface {
 	// SetCursor creates or updates the ingestion cursor for the given network.
 	SetCursor(ctx context.Context, network string, lastIngestedLedger int64) error
 
+	// UpsertWasmRef records that a contract references a WASM code entry.
+	UpsertWasmRef(ctx context.Context, contractID string, wasmHash []byte, firstSeenLedger int64) error
+
 	// Close releases any resources held by the store.
 	Close() error
 
