@@ -1,8 +1,8 @@
 # Binaries
 /bin/
 /dist/
-statemap
-ingester
+/statemap
+/ingester
 *.exe
 *.test
 
