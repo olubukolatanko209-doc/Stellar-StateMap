@@ -1,0 +1,58 @@
+version: "3.9"
+
+# StateMap — development / self-hosted deployment.
+# Copy .env.example to .env and fill in values before running.
+#
+#   cp .env.example .env
+#   docker compose up -d
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: statemap
+      POSTGRES_PASSWORD: statemap
+      POSTGRES_DB: statemap
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U statemap"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ingester:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.ingester
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgres://statemap:statemap@postgres:5432/statemap?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Persist the SQLite file if using SQLite mode (optional).
+    volumes:
+      - ingester_data:/data
+
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+    restart: unless-stopped
+    env_file: ../.env
+    environment:
+      DATABASE_URL: postgres://statemap:statemap@postgres:5432/statemap?sslmode=disable
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  ingester_data:
