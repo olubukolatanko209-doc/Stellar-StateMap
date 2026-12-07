@@ -276,15 +276,15 @@ with `make sdk-build` and `make dashboard-build` respectively.
 
 ## Roadmap
 
-| Milestone | Scope |
-|---|---|
-| **M0: Foundations** | Repo, CI, XDR fixtures from real testnet ledgers, `LedgerKey` to TTL hash join with tests |
-| **M1: Single-contract inventory** | Ingester (RPC live tail), SQLite store, `inventory` and `expiring` CLI commands, `verify` against RPC |
-| **M2: Backfill** | Data-lake backfill, Protocol 23 eviction and restore handling, resumable cursors |
-| **M3: API & exports** | REST API, Postgres store, generic JSON and XDR exports, OpenAPI spec |
-| **M4: Ecosystem integrations** | Exporters for Sorokeep, sentinel, SoroProbe. TypeScript client SDK. |
-| **M5: Dashboard** | Web UI with expiry timeline per contract, entry history, multi-contract view |
-| **M6: Scale** | Multi-contract and all-contract modes, benchmarks, Prometheus metrics, Helm chart |
+| Milestone | Scope | Status |
+|---|---|---|
+| **M0: Foundations** | Repo, CI, XDR fixtures from real testnet ledgers, `LedgerKey` to TTL hash join with tests | scaffolded (fixtures pending recording) |
+| **M1: Single-contract inventory** | Ingester (RPC live tail), SQLite store, `inventory` and `expiring` CLI commands, `verify` against RPC | scaffolded |
+| **M2: Backfill** | Data-lake backfill from the deployment ledger, Protocol 23 eviction and restore handling, resumable cursors | scaffolded (SDK XDR walker pending) |
+| **M3: API & exports** | REST API, Postgres store, generic JSON and XDR exports, OpenAPI spec | scaffolded |
+| **M4: Ecosystem integrations** | Exporters for Sorokeep, sentinel, SoroProbe. TypeScript client SDK. | formats provisional; SDK drafted |
+| **M5: Dashboard** | Web UI with an expiry timeline per contract, entry history, multi-contract view | skeleton |
+| **M6: Scale** | Multi-contract and all-contract modes, benchmarks, Prometheus metrics, Helm chart | metrics groundwork only |
 
 ## Contributing (Stellar Wave on Drips)
 
