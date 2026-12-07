@@ -14,6 +14,7 @@ import (
 	"os/signal"
 	"strings"
 	"syscall"
+	"time"
 
 	"github.com/rs/zerolog"
 	"github.com/spf13/viper"
@@ -24,6 +25,7 @@ import (
 	"github.com/statemap/statemap/internal/reconciler"
 	"github.com/statemap/statemap/internal/rpc"
 	"github.com/statemap/statemap/internal/store"
+	"github.com/statemap/statemap/internal/watchdog"
 )
 
 // version is set at build time via -ldflags.
@@ -113,23 +115,31 @@ func run() error {
 		}()
 	}
 
+	// Run the expiry watchdog with the default log notifier.
+	watchInterval := time.Duration(5 * time.Minute)
+	wd := watchdog.New(watchdog.Config{
+		CheckInterval:  watchInterval,
+		WithinLedgers:  60_480, // ~3.5 days at 5s/ledger
+	}, s, client, log, watchdog.NewLogNotifier(log))
+	go func() {
+		if err := wd.Run(ctx); err != nil {
+			log.Error().Err(err).Msg("watchdog stopped")
+		}
+	}()
+
 	// Determine start ledger from cursor or use current tip.
+	cm := NewCursorManager(string(cfg.Network))
 	var startSeq int64
-	cursor, err := s.GetCursor(ctx, string(cfg.Network))
-	if err == nil {
-		startSeq = cursor.LastIngestedLedger + 1
-		log.Info().Int64("start_ledger", startSeq).Msg("resuming from stored cursor")
+	if latest, latestErr := client.GetLatestLedger(ctx); latestErr != nil {
+		return fmt.Errorf("get latest ledger: %w", latestErr)
 	} else {
-		latest, latestErr := client.GetLatestLedger(ctx)
-		if latestErr != nil {
-			return fmt.Errorf("get latest ledger: %w", latestErr)
+		var resumed bool
+		startSeq, resumed = cm.StartLedger(ctx, s, latest.Sequence)
+		if resumed {
+			log.Info().Int64("start_ledger", startSeq).Msg("resuming from stored cursor")
+		} else {
+			log.Info().Int64("start_ledger", startSeq).Msg("no cursor found, starting from 7 days ago")
 		}
-		// Start from 7 days ago.
-		startSeq = latest.Sequence - 120_960
-		if startSeq < 1 {
-			startSeq = 1
-		}
-		log.Info().Int64("start_ledger", startSeq).Msg("no cursor found, starting from 7 days ago")
 	}
 
 	return ing.Run(ctx, startSeq)
