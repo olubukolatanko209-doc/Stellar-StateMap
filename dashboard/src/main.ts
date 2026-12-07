@@ -3,8 +3,9 @@
  * and renders the expiry view. The full timeline (M5) is under development.
  */
 
-const API_BASE = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_BASE ?? 'http://localhost:8080';
+import { resolveApiBase } from './config.js';
 
+const API_BASE = resolveApiBase();
 const contractId = new URLSearchParams(window.location.search).get('contract');
 
 async function loadSummary(): Promise<void> {
