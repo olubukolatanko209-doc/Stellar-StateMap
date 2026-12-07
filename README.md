@@ -226,6 +226,20 @@ docker compose up -d          # postgres + ingester + api
 statemap inventory <CONTRACT_ID>
 ```
 
+Requirements: Docker, plus access to a Stellar RPC endpoint and, for backfill, a ledger data lake (the public AWS bucket works for mainnet).
+
+### Building from source
+
+```bash
+go build -o bin/statemap ./cmd/statemap
+go build -o bin/ingester ./cmd/ingester
+bin/statemap --help
+```
+
+See `docs/cli.md` for the full command reference and the `Makefile` for
+test, lint, and Docker targets. The TypeScript SDK and dashboard build
+with `make sdk-build` and `make dashboard-build` respectively.
+
 ## Configuration *(planned)*
 
 | Variable | Description | Example |
@@ -237,6 +251,7 @@ statemap inventory <CONTRACT_ID>
 | `DATABASE_URL` | Postgres connection, or a SQLite file for single-contract mode | `postgres://...` |
 | `WATCH_CONTRACTS` | Comma-separated contract IDs. Empty means every contract. | `CABC...,CDEF...` |
 | `LEDGER_CLOSE_SECONDS` | Assumed close time used to convert durations | `5` |
+| `WATCHDOG_WITHIN_LEDGERS` | Expiry warning window for the ingester's watchdog | `60480` |
 
 ## Network facts the design depends on
 
