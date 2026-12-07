@@ -1,0 +1,69 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: statemap-api
+  labels:
+    app: statemap
+    component: api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: statemap
+      component: api
+  template:
+    metadata:
+      labels:
+        app: statemap
+        component: api
+    spec:
+      containers:
+        - name: api
+          image: statemap/api:latest
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: statemap-secrets
+                  key: database-url
+            - name: API_ADDR
+              value: "0.0.0.0:8080"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          livenessProbe:
+            httpGet:
+              path: /v1/health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /v1/health
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: statemap-api
+  labels:
+    app: statemap
+    component: api
+spec:
+  selector:
+    app: statemap
+    component: api
+  ports:
+    - port: 80
+      targetPort: 8080
+      name: http
+  type: ClusterIP
