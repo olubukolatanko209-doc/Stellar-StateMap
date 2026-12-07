@@ -59,6 +59,11 @@ func New(cfg Config, s store.Store, client *rpc.Client, log zerolog.Logger) *Ser
 	r.Use(requestLogger(log))
 	r.Use(middleware.Recoverer)
 	r.Use(middleware.Timeout(25 * time.Second))
+	r.Use(corsMiddleware)
+
+	// Rate limiter: 100 requests/minute per client IP.
+	rl := newRateLimit(100)
+	r.Use(rl.Middleware)
 
 	h := handler.New(s, client, cfg.PageSizeMax, log)
 	r.Route("/v1", func(r chi.Router) {
