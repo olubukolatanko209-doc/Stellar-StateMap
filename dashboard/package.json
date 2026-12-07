@@ -1,0 +1,22 @@
+{
+  "name": "statemap-dashboard",
+  "private": true,
+  "version": "0.0.1",
+  "description": "StateMap web dashboard — expiry timeline per contract, entry history, multi-contract view (M5)",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vite": "^5.4.0",
+    "vitest": "^1.6.0"
+  },
+  "dependencies": {
+    "@statemap/client": "file:../typescript"
+  }
+}
