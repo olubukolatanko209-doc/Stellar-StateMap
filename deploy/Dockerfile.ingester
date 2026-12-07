@@ -1,0 +1,27 @@
+# ── Build stage ──────────────────────────────────────────────────────────────
+FROM golang:1.22-alpine AS builder
+
+WORKDIR /build
+
+# Download dependencies first (cached layer).
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Copy source and build.
+COPY . .
+RUN CGO_ENABLED=1 GOOS=linux go build \
+    -ldflags="-s -w -X main.version=$(git describe --tags --always 2>/dev/null || echo dev)" \
+    -o /bin/ingester ./cmd/ingester
+
+# ── Runtime stage ─────────────────────────────────────────────────────────────
+FROM alpine:3.19
+
+RUN apk add --no-cache ca-certificates tzdata
+
+COPY --from=builder /bin/ingester /bin/ingester
+
+# Non-root user.
+RUN addgroup -S statemap && adduser -S statemap -G statemap
+USER statemap
+
+ENTRYPOINT ["/bin/ingester"]
