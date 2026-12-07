@@ -155,3 +155,26 @@ Do **not** commit fixtures larger than 1 MB. For large ledgers, record only the 
 Bug reports, design feedback, documentation improvements, and new fixture contributions are always welcome and do not require Wave assignment. Open an issue or PR as normal.
 
 For significant design changes (new backends, schema changes, API extensions), open a discussion issue first so we can align before you spend time on implementation.
+
+
+---
+
+## Build verification before pushing
+
+The module dependencies are pinned in `go.mod`. On a machine with network
+access, generate the checksums once and commit the result:
+
+```bash
+go mod tidy
+go mod verify
+```
+
+`go.sum` is intentionally not committed to the scaffold branch until the
+first maintainer build generates it; CI runs `go mod download` and will
+fail loudly on any mismatch, which is the desired behaviour.
+
+## Wave issue tracking
+
+Issues scoped for the Wave program follow the template in
+[`docs/wave-issues.md`](docs/wave-issues.md): context, acceptance criteria,
+pointers, and a tier. Read that document before filing.
