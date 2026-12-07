@@ -48,6 +48,13 @@ type Store interface {
 	// UpsertWasmRef records that a contract references a WASM code entry.
 	UpsertWasmRef(ctx context.Context, contractID string, wasmHash []byte, firstSeenLedger int64) error
 
+	// GetWasmRefs returns the WASM hashes referenced by a contract.
+	GetWasmRefs(ctx context.Context, contractID string) ([]WasmRefRecord, error)
+
+	// GetEntryByHashPrefix finds an entry whose hex ledger key hash starts
+	// with the given prefix. Returns ErrNotFound on no match.
+	GetEntryByHashPrefix(ctx context.Context, hashPrefix string) (*Entry, error)
+
 	// Close releases any resources held by the store.
 	Close() error
 

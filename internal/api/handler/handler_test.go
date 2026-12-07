@@ -170,3 +170,11 @@ func TestListExpiring_missingParam(t *testing.T) {
 func (m *mockStore) UpsertWasmRef(_ context.Context, contractID string, wasmHash []byte, firstSeenLedger int64) error {
 	return nil
 }
+
+func (m *mockStore) GetWasmRefs(_ context.Context, contractID string) ([]*store.WasmRefRecord, error) {
+	return nil, nil
+}
+
+func (m *mockStore) GetEntryByHashPrefix(_ context.Context, hashPrefix string) (*store.Entry, error) {
+	return nil, store.ErrNotFound
+}

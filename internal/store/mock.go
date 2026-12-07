@@ -172,3 +172,31 @@ func (m *MockStore) UpsertWasmRef(_ context.Context, contractID string, wasmHash
 	}
 	return nil
 }
+
+// GetWasmRefs returns the WASM hashes referenced by a contract (mock).
+func (m *MockStore) GetWasmRefs(_ context.Context, contractID string) ([]*WasmRefRecord, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	refs := m.wasmRefs[contractID]
+	out := make([]*WasmRefRecord, 0, len(refs))
+	for hash, firstSeen := range refs {
+		out = append(out, &WasmRefRecord{
+			ContractID:      contractID,
+			WasmHash:        []byte(hash),
+			FirstSeenLedger: firstSeen,
+		})
+	}
+	return out, nil
+}
+
+// GetEntryByHashPrefix finds an entry by hex hash prefix (mock).
+func (m *MockStore) GetEntryByHashPrefix(_ context.Context, hashPrefix string) (*Entry, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	for _, e := range m.entries {
+		if hasHexPrefix(e.LedgerKeyHash, hashPrefix) {
+			return e, nil
+		}
+	}
+	return nil, ErrNotFound
+}

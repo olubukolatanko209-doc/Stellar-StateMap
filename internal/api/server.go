@@ -63,11 +63,14 @@ func New(cfg Config, s store.Store, client *rpc.Client, log zerolog.Logger) *Ser
 	h := handler.New(s, client, cfg.PageSizeMax, log)
 	r.Route("/v1", func(r chi.Router) {
 		r.Get("/health", h.Health)
+		r.Get("/contracts", h.GetContractsListing)
 		r.Get("/contracts/{contractId}/entries", h.ListEntries)
 		r.Get("/contracts/{contractId}/summary", h.GetContractSummary)
 		r.Get("/contracts/{contractId}/export", h.ExportEntries)
+		r.Get("/contracts/{contractId}/wasm", h.GetContractWasmRefs)
 		r.Get("/entries/{ledgerKeyHash}", h.GetEntry)
 		r.Get("/entries/{ledgerKeyHash}/history", h.GetEntryHistory)
+		r.Get("/entries/by-prefix/{hashPrefix}", h.GetEntryByHashPrefix)
 		r.Get("/expiring", h.ListExpiring)
 	})
 

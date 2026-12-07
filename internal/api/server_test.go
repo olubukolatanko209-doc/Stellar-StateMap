@@ -34,7 +34,9 @@ func TestServerRoutes(t *testing.T) {
 		{"/v1/contracts/CABC/entries", http.StatusOK},
 		{"/v1/contracts/CABC/summary", http.StatusOK},
 		{"/v1/contracts/CABC/export?format=keys-json", http.StatusOK},
-		{"/v1/entries/deadbeef", http.StatusBadRequest}, // not valid hex length
+		{"/v1/contracts/CABC/wasm", http.StatusOK},
+		{"/v1/entries/deadbeef", http.StatusNotFound},   // valid hex, unknown hash
+		{"/v1/contracts", http.StatusInternalServerError}, // mock store cannot enumerate
 	}
 
 	for _, tc := range routes {
