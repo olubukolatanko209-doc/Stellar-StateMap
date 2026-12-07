@@ -1,0 +1,29 @@
+# Normalize line endings.
+* text=auto eol=lf
+
+# Go sources.
+*.go text eol=lf
+
+# Shell and SQL.
+*.sh text eol=lf
+*.sql text eol=lf
+
+# Web sources.
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+
+# Documentation.
+*.md text eol=lf
+*.svg text
+
+# Binaries must never be normalized.
+*.png binary
+*.jpg binary
+*.wasm binary
+*.zst binary
