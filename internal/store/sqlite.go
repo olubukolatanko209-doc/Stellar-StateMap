@@ -94,6 +94,8 @@ func sqliteDDL() string {
 			PRIMARY KEY (contract_id, wasm_hash)
 		)`,
 		`CREATE INDEX IF NOT EXISTS idx_contract_wasm_refs_wasm ON contract_wasm_refs (wasm_hash)`,
+		`CREATE INDEX IF NOT EXISTS idx_entries_live_expiring ON entries (live_until_ledger ASC) WHERE state = 'live' AND live_until_ledger IS NOT NULL`,
+		`CREATE INDEX IF NOT EXISTS idx_entries_contract_durability_state ON entries (contract_id, durability, state)`,
 	}, ";\n")
 }
 
