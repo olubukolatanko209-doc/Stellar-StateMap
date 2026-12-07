@@ -1,0 +1,44 @@
+# Binaries
+/bin/
+/dist/
+statemap
+ingester
+*.exe
+*.test
+
+# Go build cache
+/vendor/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test output
+coverage.out
+coverage.html
+
+# SQLite databases (local dev)
+*.db
+*.sqlite
+*.sqlite3
+
+# Docker volumes
+deploy/data/
+
+# Generated OpenAPI clients
+docs/gen/
+
+# Temporary files
+*.tmp
+*.bak
