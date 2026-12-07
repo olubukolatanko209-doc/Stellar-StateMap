@@ -57,6 +57,7 @@ Use --help on any subcommand for details.`,
 		contractsCmd(),
 		summaryCmd(),
 		historyCmd(),
+		wasmCmd(),
 	)
 	return root
 }
