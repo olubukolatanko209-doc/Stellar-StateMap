@@ -1,4 +1,12 @@
 export { StateMapClient } from './client.js';
+export {
+  DEFAULT_LEDGER_CLOSE_SECONDS,
+  currentLedger,
+  daysLeft,
+  durationToLedgers,
+  ledgersLeft,
+  ledgersPerDay,
+} from './ttl.js';
 export type {
   ContractEntry,
   ContractSummary,
