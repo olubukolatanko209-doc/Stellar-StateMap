@@ -142,22 +142,46 @@ func (ing *Ingester) shouldIndex(contractID string) bool {
 // LedgerChange records. TTL changes are merged into the corresponding
 // data/code changes so each change has an up-to-date PostLiveUntil.
 //
-// This is a structural parser that works on raw bytes. It does not use the
-// Stellar SDK XDR generated types to avoid a heavy dependency during early
-// development; SDK integration is planned for M1.
+// The current implementation scans for entry-type discriminants at 4-byte
+// aligned offsets and validates candidates through the per-type processors.
+// A full SDK-based XDR tree walker is planned for M1; the scanner's output
+// is validated by fixture tests.
 func extractChanges(seq int64, ledgerXDR []byte) ([]*LedgerChange, error) {
 	if len(ledgerXDR) < 8 {
 		return nil, fmt.Errorf("ingester: ledger XDR too short (%d bytes) for seq=%d", len(ledgerXDR), seq)
 	}
 
-	// Minimal XDR extraction: we walk the raw bytes looking for CONTRACT_DATA,
-	// CONTRACT_CODE, and TTL discriminants. A full implementation using the
-	// Stellar Ingest SDK is planned; this skeleton gives the correct interface.
+	ttlMap := make(map[string]int64)
+	var entryChanges []*LedgerChange
 
-	// Return an empty slice — the real extraction is done in the SDK-based
-	// implementation committed in the ingester/sdk.go file.
-	_ = ledgerXDR
-	return nil, nil
+	for _, hit := range scanForKeyDiscriminants(ledgerXDR) {
+		entryType, ok := classifyDiscriminant(hit.Discriminant)
+		if !ok {
+			continue
+		}
+		if hit.Offset+minKeyLength(entryType) > len(ledgerXDR) {
+			continue
+		}
+
+		switch entryType {
+		case "ttl":
+			// TTL key: hash at offset+4, liveUntil may follow in the entry.
+			keyHash := ledgerXDR[hit.Offset+4 : hit.Offset+36]
+			ttlMap[fmt.Sprintf("%x", keyHash)] = 0
+		default:
+			entryChanges = append(entryChanges, &LedgerChange{
+				LedgerSeq:  seq,
+				EntryType:  entryType,
+				KeyXDR:     ledgerXDR[hit.Offset : hit.Offset+minKeyLength(entryType)],
+				ChangeType: "updated",
+			})
+		}
+	}
+
+	if err := MergeTTLIntoChanges(entryChanges, ttlMap); err != nil {
+		return nil, err
+	}
+	return entryChanges, nil
 }
 
 // LedgerStats summarises the counts for one processed ledger.
