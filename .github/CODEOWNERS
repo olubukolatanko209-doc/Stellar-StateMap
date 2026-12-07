@@ -1,0 +1,23 @@
+# StateMap code owners.
+# Reviews are requested from these owners for matching paths.
+
+# Default owner for everything in the repository.
+*               @statemap/maintainers
+
+# Ledger parsing and the hash join are correctness-critical.
+/internal/xdr/              @statemap/maintainers
+/internal/ingester/         @statemap/maintainers
+
+# Store schema changes need a data-migration review.
+/internal/store/migrations/ @statemap/maintainers
+
+# API contract changes.
+/docs/openapi.yml           @statemap/maintainers
+/internal/api/              @statemap/maintainers
+
+# CI and release pipeline.
+/.github/workflows/         @statemap/maintainers
+/Makefile                   @statemap/maintainers
+
+# Export formats must stay aligned with the consuming tools.
+/internal/exporter/         @statemap/maintainers
