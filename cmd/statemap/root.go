@@ -54,6 +54,7 @@ Use --help on any subcommand for details.`,
 		verifyCmd(),
 		fixtureCmd(),
 		serveCmd(),
+		contractsCmd(),
 	)
 	return root
 }
