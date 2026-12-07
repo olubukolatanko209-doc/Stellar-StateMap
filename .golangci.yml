@@ -1,0 +1,57 @@
+run:
+  timeout: 5m
+  go: "1.22"
+
+linters:
+  enable:
+    - errcheck
+    - gosimple
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - gofmt
+    - goimports
+    - misspell
+    - godot
+    - exhaustive
+    - noctx
+    - bodyclose
+    - sqlclosecheck
+    - rowserrcheck
+    - gocritic
+
+linters-settings:
+  goimports:
+    local-prefixes: github.com/statemap/statemap
+
+  gocritic:
+    enabled-tags:
+      - diagnostic
+      - style
+    disabled-checks:
+      - ifElseChain
+      - singleCaseSwitch
+
+  exhaustive:
+    default-signifies-exhaustive: true
+
+  godot:
+    scope: declarations
+    capital: false
+
+issues:
+  exclude-rules:
+    # Test files have relaxed rules.
+    - path: "_test\\.go"
+      linters:
+        - errcheck
+        - godot
+
+    # Generated files are excluded.
+    - path: "docs/gen/"
+      linters:
+        - all
+
+  max-issues-per-linter: 50
+  max-same-issues: 10
