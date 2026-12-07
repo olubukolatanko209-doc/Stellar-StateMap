@@ -68,6 +68,11 @@ type Config struct {
 	ReconcileInterval        time.Duration
 	ReconcileSampleSize      int
 
+	// Watchdog
+	WatchdogIntervalSeconds int
+	WatchdogInterval        time.Duration
+	WatchdogWithinLedgers   int64
+
 	// Logging
 	LogLevel  string
 	LogFormat LogFormat
@@ -97,6 +102,8 @@ func Load() (*Config, error) {
 		LedgerCloseSeconds:   v.GetInt("LEDGER_CLOSE_SECONDS"),
 		ReconcileIntervalSeconds: v.GetInt("RECONCILE_INTERVAL_SECONDS"),
 		ReconcileSampleSize:  v.GetInt("RECONCILE_SAMPLE_SIZE"),
+		WatchdogIntervalSeconds: v.GetInt("WATCHDOG_INTERVAL_SECONDS"),
+		WatchdogWithinLedgers:    v.GetInt64("WATCHDOG_WITHIN_LEDGERS"),
 		LogLevel:             v.GetString("LOG_LEVEL"),
 		LogFormat:            LogFormat(v.GetString("LOG_FORMAT")),
 	}
@@ -113,6 +120,7 @@ func Load() (*Config, error) {
 
 	cfg.LedgerCloseDuration = time.Duration(cfg.LedgerCloseSeconds) * time.Second
 	cfg.ReconcileInterval = time.Duration(cfg.ReconcileIntervalSeconds) * time.Second
+	cfg.WatchdogInterval = time.Duration(cfg.WatchdogIntervalSeconds) * time.Second
 
 	if err := cfg.validate(); err != nil {
 		return nil, err
@@ -134,6 +142,8 @@ func setDefaults(v *viper.Viper) {
 	v.SetDefault("LEDGER_CLOSE_SECONDS", 5)
 	v.SetDefault("RECONCILE_INTERVAL_SECONDS", 3600)
 	v.SetDefault("RECONCILE_SAMPLE_SIZE", 200)
+	v.SetDefault("WATCHDOG_INTERVAL_SECONDS", 300)
+	v.SetDefault("WATCHDOG_WITHIN_LEDGERS", 60480)
 	v.SetDefault("LOG_LEVEL", "info")
 	v.SetDefault("LOG_FORMAT", "text")
 }
