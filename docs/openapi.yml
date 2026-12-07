@@ -1,0 +1,379 @@
+openapi: "3.1.0"
+
+info:
+  title: StateMap API
+  version: "0.1.0"
+  description: |
+    StateMap provides a complete, self-hostable inventory of every Soroban
+    contract's storage — every key, its durability, and its live-until ledger.
+
+    All responses include the `latest_ingested_ledger` field so clients can
+    determine their own staleness relative to the network.
+
+  license:
+    name: Apache-2.0
+    url: https://www.apache.org/licenses/LICENSE-2.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local development
+
+tags:
+  - name: health
+    description: Service health and ingestion status
+  - name: contracts
+    description: Per-contract inventory and exports
+  - name: entries
+    description: Individual entry lookup and history
+  - name: expiring
+    description: Cross-contract expiry views
+
+paths:
+  /v1/health:
+    get:
+      tags: [health]
+      summary: Service health and ingestion lag
+      operationId: getHealth
+      responses:
+        "200":
+          description: Service is running
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /v1/contracts/{contractId}/entries:
+    get:
+      tags: [contracts]
+      summary: List all storage entries for a contract
+      operationId: listEntries
+      parameters:
+        - $ref: "#/components/parameters/contractId"
+        - name: durability
+          in: query
+          schema:
+            type: string
+            enum: [persistent, temporary, instance]
+        - name: state
+          in: query
+          schema:
+            type: string
+            enum: [live, archived, deleted]
+        - name: expiring_within_ledgers
+          in: query
+          description: Return only entries whose live_until_ledger is <= current_ledger + this value.
+          schema:
+            type: integer
+            format: int64
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [live_until_asc]
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 100
+            maximum: 500
+      responses:
+        "200":
+          description: Entry list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntriesResponse"
+
+  /v1/contracts/{contractId}/summary:
+    get:
+      tags: [contracts]
+      summary: Aggregate statistics for a contract
+      operationId: getContractSummary
+      parameters:
+        - $ref: "#/components/parameters/contractId"
+      responses:
+        "200":
+          description: Contract summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractSummary"
+
+  /v1/contracts/{contractId}/export:
+    get:
+      tags: [contracts]
+      summary: Export storage keys for TTL tools
+      operationId: exportEntries
+      parameters:
+        - $ref: "#/components/parameters/contractId"
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [keys-json, keys-xdr, sorokeep, sentinel, soroprobe]
+            default: keys-json
+      responses:
+        "200":
+          description: Key export in the requested format
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/JSONKeyEntry"
+            text/plain:
+              schema:
+                type: string
+
+  /v1/entries/{ledgerKeyHash}:
+    get:
+      tags: [entries]
+      summary: Get a single entry by its ledger key hash
+      operationId: getEntry
+      parameters:
+        - $ref: "#/components/parameters/ledgerKeyHash"
+      responses:
+        "200":
+          description: Entry
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Entry"
+        "404":
+          description: Entry not found
+
+  /v1/entries/{ledgerKeyHash}/history:
+    get:
+      tags: [entries]
+      summary: Lifecycle history for a single entry
+      operationId: getEntryHistory
+      parameters:
+        - $ref: "#/components/parameters/ledgerKeyHash"
+      responses:
+        "200":
+          description: Event history
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EntryHistory"
+
+  /v1/expiring:
+    get:
+      tags: [expiring]
+      summary: Entries expiring within N ledgers across one or more contracts
+      operationId: listExpiring
+      parameters:
+        - name: within_ledgers
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int64
+        - name: contracts
+          in: query
+          description: Comma-separated contract IDs to include. Empty means all indexed contracts.
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Expiring entries
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExpiringResponse"
+
+components:
+  parameters:
+    contractId:
+      name: contractId
+      in: path
+      required: true
+      schema:
+        type: string
+        description: Stellar contract address (C... encoding)
+
+    ledgerKeyHash:
+      name: ledgerKeyHash
+      in: path
+      required: true
+      schema:
+        type: string
+        description: Hex-encoded SHA-256 hash of the XDR LedgerKey (64 hex chars)
+
+  schemas:
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: ok
+        latest_ingested_ledger:
+          type: integer
+          format: int64
+        network_latest_ledger:
+          type: integer
+          format: int64
+        lag_ledgers:
+          type: integer
+          format: int64
+        updated_at:
+          type: string
+          format: date-time
+
+    Entry:
+      type: object
+      properties:
+        ledger_key_hash:
+          type: string
+          description: Base64-encoded 32-byte SHA-256 hash of the XDR LedgerKey
+        contract_id:
+          type: string
+          nullable: true
+        entry_type:
+          type: string
+          enum: [contract_data, contract_code]
+        durability:
+          type: string
+          nullable: true
+          enum: [persistent, temporary, instance]
+        key_xdr:
+          type: string
+          description: Base64-encoded XDR LedgerKey
+        key_decoded:
+          type: object
+          nullable: true
+          description: Best-effort human-readable ScVal
+        wasm_hash:
+          type: string
+          nullable: true
+          description: Base64-encoded SHA-256 WASM hash
+        live_until_ledger:
+          type: integer
+          format: int64
+          nullable: true
+        last_modified_ledger:
+          type: integer
+          format: int64
+        state:
+          type: string
+          enum: [live, archived, deleted]
+        created_ledger:
+          type: integer
+          format: int64
+          nullable: true
+        updated_at:
+          type: string
+          format: date-time
+
+    EntriesResponse:
+      type: object
+      properties:
+        contract_id:
+          type: string
+        latest_ingested_ledger:
+          type: integer
+          format: int64
+        count:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/Entry"
+
+    ContractSummary:
+      type: object
+      properties:
+        contract_id:
+          type: string
+        total_live:
+          type: integer
+          format: int64
+        total_archived:
+          type: integer
+          format: int64
+        total_deleted:
+          type: integer
+          format: int64
+        persistent_live:
+          type: integer
+          format: int64
+        temporary_live:
+          type: integer
+          format: int64
+        instance_live:
+          type: integer
+          format: int64
+        soonest_expiry_ledger:
+          type: integer
+          format: int64
+          nullable: true
+        code_entry_state:
+          type: string
+          nullable: true
+          enum: [live, archived, deleted]
+
+    EntryEvent:
+      type: object
+      properties:
+        ledger_key_hash:
+          type: string
+        ledger_seq:
+          type: integer
+          format: int64
+        tx_hash:
+          type: string
+          nullable: true
+        event:
+          type: string
+          enum: [created, updated, ttl_extended, evicted, restored, deleted]
+        old_live_until:
+          type: integer
+          format: int64
+          nullable: true
+        new_live_until:
+          type: integer
+          format: int64
+          nullable: true
+
+    EntryHistory:
+      type: object
+      properties:
+        ledger_key_hash:
+          type: string
+        count:
+          type: integer
+        events:
+          type: array
+          items:
+            $ref: "#/components/schemas/EntryEvent"
+
+    JSONKeyEntry:
+      type: object
+      properties:
+        key_xdr:
+          type: string
+          description: Base64-encoded XDR LedgerKey
+        durability:
+          type: string
+        live_until_ledger:
+          type: integer
+          format: int64
+          nullable: true
+        contract_id:
+          type: string
+          nullable: true
+        state:
+          type: string
+
+    ExpiringResponse:
+      type: object
+      properties:
+        within_ledgers:
+          type: integer
+          format: int64
+        count:
+          type: integer
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/Entry"
