@@ -58,6 +58,7 @@ Use --help on any subcommand for details.`,
 		summaryCmd(),
 		historyCmd(),
 		wasmCmd(),
+		doctorCmd(),
 	)
 	return root
 }
