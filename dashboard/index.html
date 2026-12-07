@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>StateMap — Soroban storage TTL inventory</title>
+    <style>
+      :root {
+        --bg: #0d1117;
+        --fg: #e6edf3;
+        --accent: #58a6ff;
+        --danger: #f85149;
+        --warn: #d29922;
+        --ok: #3fb950;
+        --card: #161b22;
+      }
+      body {
+        margin: 0;
+        font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      header {
+        padding: 1rem 2rem;
+        border-bottom: 1px solid #21262d;
+      }
+      h1 { font-size: 1.25rem; margin: 0; }
+      .subtitle { color: #8b949e; font-size: 0.875rem; }
+      main { padding: 2rem; }
+      .card {
+        background: var(--card);
+        border: 1px solid #21262d;
+        border-radius: 6px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+      }
+      .ok { color: var(--ok); }
+      .warn { color: var(--warn); }
+      .danger { color: var(--danger); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>StateMap</h1>
+      <p class="subtitle">Storage TTL inventory — loading…</p>
+    </header>
+    <main>
+      <div class="card" id="summary">Connecting to the StateMap API…</div>
+      <div class="card" id="timeline">Expiry timeline appears here.</div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
