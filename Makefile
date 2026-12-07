@@ -44,6 +44,26 @@ docker-up:
 docker-down:
 	docker compose -f deploy/docker-compose.yml down
 
+# ── SDK and dashboard ────────────────────────────────────────────────────────
+
+sdk-install:
+	cd sdk/typescript && npm install
+
+sdk-test:
+	cd sdk/typescript && npm test
+
+sdk-build:
+	cd sdk/typescript && npm run build
+
+dashboard-install:
+	cd dashboard && npm install
+
+dashboard-dev:
+	cd dashboard && npm run dev
+
+dashboard-build:
+	cd dashboard && npm run build
+
 # ── Clean ────────────────────────────────────────────────────────────────────
 
 clean:
