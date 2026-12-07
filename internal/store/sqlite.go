@@ -86,6 +86,14 @@ func sqliteDDL() string {
 			last_ingested_ledger INTEGER  NOT NULL,
 			updated_at           TEXT     NOT NULL
 		)`,
+		`CREATE TABLE IF NOT EXISTS contract_wasm_refs (
+			contract_id         TEXT    NOT NULL,
+			wasm_hash           BLOB    NOT NULL,
+			first_seen_ledger   INTEGER NOT NULL,
+			updated_at          TEXT    NOT NULL,
+			PRIMARY KEY (contract_id, wasm_hash)
+		)`,
+		`CREATE INDEX IF NOT EXISTS idx_contract_wasm_refs_wasm ON contract_wasm_refs (wasm_hash)`,
 	}, ";\n")
 }
 
