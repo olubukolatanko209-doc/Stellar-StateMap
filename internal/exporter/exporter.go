@@ -37,11 +37,15 @@ const (
 	// FormatSoroProbe produces a JSON file compatible with SoroProbe's
 	// --key-file flag.
 	FormatSoroProbe Format = "soroprobe"
+
+	// FormatCSV produces a spreadsheet-friendly CSV with columns
+	// key_xdr, durability, live_until_ledger, state.
+	FormatCSV Format = "csv"
 )
 
 // KnownFormats lists all supported export formats.
 var KnownFormats = []Format{
-	FormatJSON, FormatXDR, FormatSorokeep, FormatSentinel, FormatSoroProbe,
+	FormatJSON, FormatXDR, FormatSorokeep, FormatSentinel, FormatSoroProbe, FormatCSV,
 }
 
 // JSONKeyEntry is one entry in the keys-json export.
@@ -80,6 +84,8 @@ func Export(w io.Writer, entries []*store.Entry, format Format) error {
 		return exportSentinel(w, entries)
 	case FormatSoroProbe:
 		return exportSoroProbe(w, entries)
+	case FormatCSV:
+		return WriteCSV(w, entries)
 	default:
 		return fmt.Errorf("exporter: unknown format %q; valid formats: %s",
 			format, strings.Join(formatsAsStrings(), ", "))

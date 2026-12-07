@@ -47,6 +47,8 @@ func formatOrder(f Format) int {
 		return 3
 	case FormatSoroProbe:
 		return 4
+	case FormatCSV:
+		return 5
 	default:
 		return 99
 	}

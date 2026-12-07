@@ -292,6 +292,8 @@ func contentTypeForFormat(f exporter.Format) string {
 	switch f {
 	case exporter.FormatJSON, exporter.FormatSorokeep, exporter.FormatSoroProbe:
 		return "application/json"
+	case exporter.FormatCSV:
+		return "text/csv"
 	default:
 		return "text/plain"
 	}
