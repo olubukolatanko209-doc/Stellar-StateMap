@@ -39,6 +39,10 @@ deploy/data/
 # Generated OpenAPI clients
 docs/gen/
 
+# Node (SDK and dashboard)
+node_modules/
+dist/
+
 # Temporary files
 *.tmp
 *.bak
