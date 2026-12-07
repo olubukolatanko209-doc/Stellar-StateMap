@@ -1,0 +1,8 @@
+# Never publish dev files.
+src/
+*.test.ts
+tsconfig.json
+.eslintrc.json
+vitest.config.*
+coverage/
+*.log
